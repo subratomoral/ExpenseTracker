@@ -40,6 +40,10 @@ class ExpenseTrackerTests(unittest.TestCase):
             Expense("EXP-1", "Tea", 0.004, "Food", datetime(2026, 12, 26))
         with self.assertRaises(ValueError):
             Expense("EXP-1", "Tea", float("nan"), "Food", datetime(2026, 12, 26))
+        with self.assertRaises(ValueError):
+            Expense("EXP-1", "Tea", 10, "Food", datetime(500, 12, 26))
+
+        self.assertEqual(expense_module.normalize_category("fast food"), "Fast Food")
 
         exp = Expense("EXP-1", "Tea", 12.345, "food", datetime(2026, 12, 26), "snack")
         self.assertEqual(exp.amount, 12.35)
@@ -104,6 +108,17 @@ class ExpenseTrackerTests(unittest.TestCase):
 
         mgr = ExpenseManager()
         self.assertEqual(mgr.get_expense_count(), 1)
+
+        mgr.add_expense(Expense("EXP-2", "Pen", 20, "Education", datetime(2026, 12, 2)))
+        backup_file = storage.DATA_FILE.with_suffix(".json.bak")
+        self.assertTrue(backup_file.exists())
+
+    def test_remove_category_rollback_helper(self):
+        mgr = ExpenseManager()
+        mgr.add_category("Subscriptions")
+        self.assertIn("Subscriptions", CATEGORIES)
+        mgr.remove_category("Subscriptions")
+        self.assertNotIn("Subscriptions", CATEGORIES)
 
     def test_rollback_on_save_failure(self):
         mgr = ExpenseManager()

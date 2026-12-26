@@ -17,7 +17,7 @@ CATEGORIES: list[str] = list(DEFAULT_CATEGORIES)
 def normalize_category(category: str) -> str:
     if not isinstance(category, str):
         raise ValueError("Category must be a string")
-    return category.strip().capitalize()
+    return category.strip().title()
 
 
 def add_category(category: str) -> str:
@@ -62,6 +62,9 @@ class Expense:
 
         if not isinstance(date, datetime):
             raise ValueError("Date must be a valid datetime")
+
+        if not 1000 <= date.year <= 9999:
+            raise ValueError("Date year must be a valid 4-digit year")
 
         if not isinstance(description, str):
             raise ValueError("Description must be a string")

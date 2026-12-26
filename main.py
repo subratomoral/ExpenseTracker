@@ -109,21 +109,31 @@ def main() -> None:
 
                 try:
                     expense_date = datetime.strptime(date_input, "%d-%m-%Y")
+                    if not 1000 <= expense_date.year <= 9999:
+                        raise ValueError
                 except ValueError:
-                    print("Invalid date format!")
+                    print("Invalid date or year! Use DD-MM-YYYY (year 1000-9999).")
                     continue
                 description = input("Enter Description: ").strip()
+                added_category = None
                 try:
                     if pending_new_category is not None:
                         category = manager.add_category(pending_new_category)
-                        print(f"Category '{category}' added.")
+                        added_category = category
                     expense = Expense(
                         expense_id, title, amount, category, expense_date, description
                     )
                     manager.add_expense(expense)
+                    if added_category is not None:
+                        print(f"Category '{added_category}' added.")
                     print("Expense Added Successfully")
 
                 except (ValueError, TypeError, OSError) as error:
+                    if added_category is not None:
+                        try:
+                            manager.remove_category(added_category)
+                        except OSError:
+                            pass
                     print("Error:", error)
             elif ch == 2:
                 print("-----All Expenses:-----")
@@ -225,6 +235,10 @@ def main() -> None:
                     print("No Expense found in this month")
 
             elif ch == 10:
+                if manager.get_expense_count() == 0:
+                    print("No expenses available.")
+                    continue
+
                 print("\n------ Sort Expenses ------")
                 print("1. Sort by Date")
                 print("2. Sort by Amount")

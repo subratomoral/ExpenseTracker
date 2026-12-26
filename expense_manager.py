@@ -1,5 +1,11 @@
 from storage import load_expenses, save_categories, save_expenses
-from expense import CATEGORIES, Expense, add_category, normalize_category
+from expense import (
+    DEFAULT_CATEGORIES,
+    CATEGORIES,
+    Expense,
+    add_category,
+    normalize_category,
+)
 import uuid
 
 
@@ -93,6 +99,16 @@ class ExpenseManager:
                 CATEGORIES.remove(normalized)
                 raise
         return normalized
+
+    def remove_category(self, category: str) -> None:
+        normalized = normalize_category(category)
+        if normalized in CATEGORIES and normalized not in DEFAULT_CATEGORIES:
+            CATEGORIES.remove(normalized)
+            try:
+                save_categories()
+            except OSError:
+                CATEGORIES.append(normalized)
+                raise
 
     def get_expense_count(self):
         return len(self.expenses)
