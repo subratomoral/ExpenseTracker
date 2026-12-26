@@ -34,10 +34,11 @@ ExpenseTracker/
 
 ## Quick Start
 
-Run the interactive tracker from anywhere:
+Run the interactive tracker from the project directory (or pass its path from anywhere):
 
 ```bash
-python3 /Users/subratomoral/ExpenseTracker/main.py
+cd ExpenseTracker
+python3 main.py
 ```
 
 Run the test suite:
